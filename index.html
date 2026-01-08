@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Pretty Place | Luxury Shop</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root { --gold: #D4AF37; --black: #000000; --white: #ffffff; --gray: #f8f8f8; }
+        
+        body { font-family: 'Montserrat', sans-serif; margin: 0; background: var(--white); color: var(--black); scroll-behavior: smooth; }
+        
+        /* HEADER STYLE LUXE */
+        header { border-bottom: 1px solid #eee; padding: 25px; text-align: center; position: sticky; top: 0; background: white; z-index: 100; }
+        h1 { font-family: 'Cinzel', serif; letter-spacing: 6px; margin: 0; font-size: 2.2rem; cursor: pointer; color: var(--black); }
+        .tagline { font-size: 0.75rem; letter-spacing: 2px; text-transform: uppercase; margin-top: 8px; color: #888; font-style: italic; }
+        
+        .nav-icons { display: flex; justify-content: center; gap: 30px; margin-top: 20px; font-size: 0.8rem; text-transform: uppercase; font-weight: 600; }
+        .nav-icons span { cursor: pointer; transition: 0.3s; padding: 5px; }
+        .nav-icons span:hover { color: var(--gold); }
+
+        /* RECHERCHE */
+        .search-section { max-width: 800px; margin: 30px auto; padding: 0 20px; }
+        #searchBar { width: 100%; padding: 12px; border: 1px solid #e0e0e0; outline: none; font-family: 'Montserrat'; text-align: center; }
+
+        /* GRILLE PRODUITS */
+        .container { max-width: 1200px; margin: auto; padding: 20px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 40px; }
+        
+        .card { background: white; transition: 0.4s; position: relative; }
+        .card:hover { transform: translateY(-5px); }
+        .card img { width: 100%; height: 420px; object-fit: cover; background: #f9f9f9; }
+        .card h3 { font-size: 0.95rem; text-transform: uppercase; margin: 15px 0 5px; letter-spacing: 1px; }
+        .card .price { font-weight: 600; color: var(--black); margin-bottom: 10px; }
+        
+        .select-box { width: 100%; padding: 10px; margin: 5px 0; border: 1px solid #eee; font-size: 0.8rem; outline: none; cursor: pointer; }
+        .btn-add { background: var(--black); color: white; border: none; width: 100%; padding: 15px; cursor: pointer; text-transform: uppercase; font-size: 0.8rem; letter-spacing: 2px; margin-top: 10px; transition: 0.3s; }
+        .btn-add:hover { background: var(--gold); }
+        .wish-btn { background: none; border: none; color: #ccc; cursor: pointer; font-size: 1.2rem; position: absolute; top: 10px; right: 10px; }
+        .wish-btn.active { color: var(--gold); }
+
+        /* PANIER & COMMANDE */
+        #cartSection { background: var(--gray); padding: 60px 20px; margin-top: 50px; }
+        .checkout-box { max-width: 500px; margin: auto; background: white; padding: 30px; border: 1px solid #ddd; }
+        .cart-item { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 0.9rem; border-bottom: 1px solid #eee; padding-bottom: 5px; }
+
+        /* ADMIN PANEL */
+        #adminPanel { display: none; background: white; position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 500; overflow-y: auto; padding: 40px; }
+        .admin-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--gold); margin-bottom: 30px; }
+        .admin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+        @media (max-width: 800px) { .admin-grid { grid-template-columns: 1fr; } }
+        
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; font-size: 0.75rem; font-weight: bold; text-transform: uppercase; margin-bottom: 8px; }
+        .form-group input, .form-group select { width: 100%; padding: 12px; border: 1px solid #ddd; box-sizing: border-box; }
+        .order-card { background: #fdfdfd; border: 1px solid #eee; padding: 20px; margin-bottom: 20px; border-left: 5px solid var(--gold); }
+
+        /* FOOTER */
+        footer { background: var(--black); color: var(--white); text-align: center; padding: 60px 20px; margin-top: 50px; }
+        .queen-sig { font-family: 'Cinzel'; color: var(--gold); font-size: 1.5rem; margin-top: 20px; letter-spacing: 3px; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1 onclick="location.reload()">THE PRETTY PLACE</h1>
+    <p class="tagline">“Bienvenue les queens — ici, on célèbre la beauté, la confiance et le plaisir 💋”</p>
+    <div class="nav-icons">
+        <span onclick="scrollToSection('product-grid')">Boutique</span>
+        <span onclick="scrollToSection('cartSection')">Panier (<span id="cart-count">0</span>)</span>
+        <span onclick="openAdmin()" style="color: var(--gold);">Admin</span>
+    </div>
+</header>
+
+<div class="search-section">
+    <input type="text" id="searchBar" placeholder="RECHERCHER UN ARTICLE..." onkeyup="filterItems()">
+</div>
+
+<div class="container" id="product-grid">
+    <div id="empty-shop" style="text-align:center; padding:100px; color:#aaa; text-transform:uppercase; letter-spacing:2px;">
+        La boutique est vide. L'admin doit ajouter des articles.
+    </div>
+    <div class="grid" id="main-list"></div>
+</div>
+
+<section id="cartSection">
+    <div class="checkout-box">
+        <h2 style="font-family: 'Cinzel'; text-align:center; letter-spacing:3px;">MA COMMANDE</h2>
+        <div id="cart-list" style="margin:20px 0;"></div>
+        <div id="promo-msg" style="color:var(--gold); font-size:0.8rem; font-weight:bold; margin-bottom:10px;"></div>
+        <h3 id="total-price" style="border-top:1px solid #000; padding-top:10px;">TOTAL : 0 FC</h3>
+        
+        <div id="checkout-form" style="margin-top:30px;">
+            <input type="text" id="c-name" placeholder="NOM COMPLET" class="form-group" style="width:100%; padding:10px; margin-bottom:10px; border:1px solid #ddd;">
+            <input type="tel" id="c-phone" placeholder="NUMÉRO WHATSAPP" class="form-group" style="width:100%; padding:10px; margin-bottom:10px; border:1px solid #ddd;">
+            
+            <label style="font-size:0.7rem;">PAIEMENT :</label>
+            <select id="c-pay" class="select-box">
+                <option>M-Pesa</option><option>Orange Money</option><option>Airtel Money</option><option>Afrimoney</option>
+            </select>
+
+            <label style="font-size:0.7rem;">RECOVERY :</label>
+            <select id="c-delivery" class="select-box" onchange="toggleAddr(this.value)">
+                <option value="Retrait">Retrait en boutique</option>
+                <option value="Livraison">Livraison à domicile</option>
+            </select>
+            <input type="text" id="c-address" placeholder="ADRESSE DE LIVRAISON" style="width:100%; padding:10px; margin-top:10px; border:1px solid #ddd; display:none;">
+            
+            <button class="btn-add" onclick="submitOrder()">CONFIRMER LA COMMANDE</button>
+        </div>
+    </div>
+</section>
+
+<div id="adminPanel">
+    <div class="admin-header">
+        <h2 style="font-family: 'Cinzel';">ESPACE QUEEN ADMIN</h2>
+        <span onclick="closeAdmin()" style="cursor:pointer; font-size:2rem;">&times;</span>
+    </div>
+    
+    <div class="admin-grid">
+        <div class="admin-form">
+            <h3>AJOUTER UN NOUVEL ARTICLE</h3>
+            <div class="form-group"><label>Nom de l'article</label><input type="text" id="p-name"></div>
+            <div class="form-group"><label>Prix (FC)</label><input type="number" id="p-price"></div>
+            <div class="form-group"><label>Photo (Fichier JPEG/PNG)</label><input type="file" id="p-img" accept="image/*"></div>
+            <div class="form-group"><label>Tailles (ex: S, M, L ou 38, 40)</label><input type="text" id="p-sizes"></div>
+            <div class="form-group"><label>Couleurs (ex: Noir, Or, Rose)</label><input type="text" id="p-colors"></div>
+            <button class="btn-add" onclick="addProduct()">PUBLIER L'ARTICLE</button>
+            <button onclick="clearAllData()" style="margin-top:20px; background:none; border:none; color:red; cursor:pointer; font-size:0.7rem;">Supprimer tous les articles</button>
+        </div>
+
+        <div class="admin-orders">
+            <h3>COMMANDES À TRAITER</h3>
+            <div id="orders-display"></div>
+        </div>
+    </div>
+</div>
+
+<footer>
+    <p>Besoin d'aide ? mutulayuni@gmail.com</p>
+    <div class="queen-sig">By the queen Yuni</div>
+</footer>
+
+<script>
+    // --- INITIALISATION & STOCKAGE ---
+    let db_products = JSON.parse(localStorage.getItem('tp_products')) || [];
+    let db_orders = JSON.parse(localStorage.getItem('tp_orders')) || [];
+    let cart = [];
+
+    window.onload = () => { renderShop(); };
+
+    function scrollToSection(id) { document.getElementById(id).scrollIntoView(); }
+
+    // --- LOGIQUE ADMIN ---
+    function openAdmin() {
+        if(prompt("Mot de passe secret :") === "bijouxyumba") {
+            document.getElementById('adminPanel').style.display = 'block';
+            renderOrders();
+        } else { alert("Accès refusé."); }
+    }
+    function closeAdmin() { document.getElementById('adminPanel').style.display = 'none'; }
+
+    function addProduct() {
+        const name = document.getElementById('p-name').value;
+        const price = document.getElementById('p-price').value;
+        const imgInput = document.getElementById('p-img').files[0];
+        const sizes = document.getElementById('p-sizes').value;
+        const colors = document.getElementById('p-colors').value;
+
+        if(!name || !price || !imgInput) return alert("Remplis tous les champs obligatoires !");
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const newProd = {
+                id: Date.now(),
+                name, price: parseInt(price),
+                img: e.target.result,
+                sizes: sizes.split(','),
+                colors: colors.split(',')
+            };
+            db_products.push(newProd);
+            localStorage.setItem('tp_products', JSON.stringify(db_products));
+            alert("Article ajouté avec succès !");
+            renderShop();
+            location.reload();
+        };
+        reader.readAsDataURL(imgInput);
+    }
+
+    // --- LOGIQUE BOUTIQUE ---
+    function renderShop(filter = "") {
+        const list = document.getElementById('main-list');
+        const empty = document.getElementById('empty-shop');
+        list.innerHTML = "";
+
+        const items = db_products.filter(p => p.name.toLowerCase().includes(filter.toLowerCase()));
+        
+        if(items.length > 0) empty.style.display = 'none';
+
+        items.forEach(p => {
+            list.innerHTML += `
+                <div class="card">
+                    <button class="wish-btn" onclick="this.classList.toggle('active')">❤</button>
+                    <img src="${p.img}">
+                    <h3>${p.name}</h3>
+                    <div class="price">${p.price.toLocaleString()} FC</div>
+                    <select class="select-box" id="s-${p.id}">${p.sizes.map(s=>`<option>${s.trim()}</option>`).join('')}</select>
+                    <select class="select-box" id="c-${p.id}">${p.colors.map(c=>`<option>${c.trim()}</option>`).join('')}</select>
+                    <button class="btn-add" onclick="addToCart(${p.id})">AJOUTER AU PANIER</button>
+                </div>
+            `;
+        });
+    }
+
+    function filterItems() { renderShop(document.getElementById('searchBar').value); }
+
+    function addToCart(id) {
+        const p = db_products.find(x => x.id === id);
+        const size = document.getElementById(`s-${id}`).value;
+        const color = document.getElementById(`c-${id}`).value;
+        cart.push({ ...p, size, color });
+        updateCartUI();
+    }
+
+    function updateCartUI() {
+        document.getElementById('cart-count').innerText = cart.length;
+        const list = document.getElementById('cart-list');
+        const totalEl = document.getElementById('total-price');
+        const promoEl = document.getElementById('promo-msg');
+        
+        let total = 0;
+        list.innerHTML = cart.map(i => {
+            total += i.price;
+            return `<div class="cart-item"><span>${i.name} (${i.size})</span> <span>${i.price} FC</span></div>`;
+        }).join('');
+
+        if(total > 100000) {
+            total = total * 0.95;
+            promoEl.innerText = "OFFRE QUEEN : -5% de réduction appliquée ! ✨";
+        } else { promoEl.innerText = ""; }
+
+        totalEl.innerText = "TOTAL : " + total.toLocaleString() + " FC";
+    }
+
+    function toggleAddr(val) { document.getElementById('c-address').style.display = (val === 'Livraison') ? 'block' : 'none'; }
+
+    // --- LOGIQUE COMMANDE & WHATSAPP ---
+    function submitOrder() {
+        const name = document.getElementById('c-name').value;
+        const phone = document.getElementById('c-phone').value;
+        if(!name || !phone || cart.length === 0) return alert("Remplis tes infos pour commander, Queen !");
+
+        const order = {
+            id: "#" + Math.floor(Math.random()*9000 + 1000),
+            client: name, phone,
+            total: document.getElementById('total-price').innerText,
+            pay: document.getElementById('c-pay').value,
+            delivery: document.getElementById('c-delivery').value,
+            address: document.getElementById('c-address').value || "Boutique",
+            items: cart.map(i => `${i.name} [${i.size}/${i.color}]`).join(', '),
+            date: new Date().toLocaleString()
+        };
+
+        db_orders.push(order);
+        localStorage.setItem('tp_orders', JSON.stringify(db_orders));
+        
+        alert(`Félicitations ${name} ! Ta commande a été envoyée à Yuni. Tu recevras un message de confirmation sur WhatsApp incessamment.`);
+        cart = []; updateCartUI();
+    }
+
+    function renderOrders() {
+        const container = document.getElementById('orders-display');
+        container.innerHTML = db_orders.map(o => {
+            const waMsg = `Hello Queen ${o.client} ! ✨ Ta commande ${o.id} chez The Pretty Place est confirmée. Total: ${o.total}. Règlement via ${o.pay}. Merci de ta confiance ! 💋`;
+            return `
+                <div class="order-card">
+                    <strong>${o.id} - ${o.client}</strong> (${o.date})<br>
+                    📞 ${o.phone} | 📍 ${o.delivery} (${o.address})<br>
+                    🛍️ ${o.items}<br>
+                    <strong style="color:var(--gold)">${o.total}</strong><br>
+                    <button onclick="copyWA('${btoa(waMsg)}')" style="margin-top:10px; cursor:pointer; background:#25D366; color:white; border:none; padding:5px 10px; border-radius:3px;">Copier Message WhatsApp</button>
+                </div>
+            `;
+        }).reverse().join('');
+    }
+
+    function copyWA(str) {
+        navigator.clipboard.writeText(atob(str));
+        alert("Message de confirmation copié ! Colle-le sur WhatsApp.");
+    }
+
+    function clearAllData() {
+        if(confirm("Supprimer tous les articles ?")) { localStorage.clear(); location.reload(); }
+    }
+</script>
+
+</body>
+</html>
